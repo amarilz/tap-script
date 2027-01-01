@@ -50,6 +50,26 @@ fn main() -> Result<()> {
     drop(gate);
     let pcm = audio::record(&stop)?;
     let text = asr::transcribe(&dir, &language, &pcm)?;
-    println!("{text}");
+    if !text.trim().is_empty() {
+        paste(text)?;
+    }
+    Ok(())
+}
+
+fn paste(text: String) -> Result<()> {
+    use enigo::{Direction, Enigo, Key, Keyboard, Settings};
+    let mut clipboard = arboard::Clipboard::new()?;
+    let mut keyboard = Enigo::new(&Settings::default())?;
+    clipboard.set_text(text)?;
+    let modifier = if cfg!(target_os = "macos") {
+        Key::Meta
+    } else {
+        Key::Control
+    };
+    keyboard.key(modifier, Direction::Press)?;
+    let paste = keyboard.key(Key::Unicode('v'), Direction::Click);
+    keyboard.key(modifier, Direction::Release)?;
+    paste?;
+    std::thread::sleep(std::time::Duration::from_millis(250));
     Ok(())
 }
