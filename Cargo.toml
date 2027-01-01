@@ -8,3 +8,4 @@ anyhow = "1.0.106"
 clap = { version = "4.6.10", features = ["derive"] }
 cpal = "0.16"
 dirs = "7.0.0"
+tinyasr = { git = "https://github.com/dkaraush/tinyasr", rev = "caecfc07cc1ebc5cc13337642ae7641c56455a6d", version = "0.1.0" }
