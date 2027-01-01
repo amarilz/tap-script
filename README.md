@@ -8,7 +8,7 @@ tap-script toggle --language it
 
 La prima esecuzione registra il microfono predefinito. Lascia aperto il processo e ripeti il comando da un altro terminale o con una scorciatoia. La seconda esecuzione ferma la registrazione. Il primo processo trascrive in locale con TinyASR, sostituisce il testo negli appunti e invia Cmd+V su macOS o Ctrl+V su Linux e Windows. Tieni il cursore nel campo di destinazione fino all'incolla.
 
-La lingua scelta all'avvio vale per tutta la registrazione. Il valore predefinito è `it`. Puoi usare ad esempio `en`, `fr` o `de` tra i codici di [TinyASR](https://github.com/dkaraush/tinyasr/blob/main/models.json). Alla prima trascrizione il programma scarica i modelli da Hugging Face nella cache utente. L'audio resta in memoria.
+La lingua scelta all'avvio vale per tutta la registrazione. Il valore predefinito è `en`. Puoi usare ad esempio `it`, `fr` o `de` tra i codici di [TinyASR](https://github.com/dkaraush/tinyasr/blob/main/models.json). Alla prima trascrizione il programma scarica i modelli da Hugging Face nella cache utente (`~/Library/Caches/tap-script` su macOS) e li riutilizza nelle registrazioni successive. L'audio resta in memoria.
 
 ## Hammerspoon
 

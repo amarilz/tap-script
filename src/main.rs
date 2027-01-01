@@ -16,7 +16,7 @@ struct Cli {
 enum Command {
     /// Start recording or stop and paste the transcription
     Toggle {
-        #[arg(short, long, default_value = "it")]
+        #[arg(short, long, default_value = "en")]
         language: String,
     },
 }
