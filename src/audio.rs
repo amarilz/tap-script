@@ -4,10 +4,10 @@ use cpal::{FromSample, Sample, SampleFormat, SizedSample};
 use std::{
     fs::File,
     sync::{Arc, Mutex},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
-pub fn record(stop: &File) -> Result<Vec<f32>> {
+pub fn record(stop: &File, report: &impl Fn(serde_json::Value)) -> Result<Vec<f32>> {
     let device = cpal::default_host()
         .default_input_device()
         .context("No microphone")?;
@@ -56,7 +56,26 @@ pub fn record(stop: &File) -> Result<Vec<f32>> {
         format => bail!("Unsupported microphone format: {format}"),
     };
     stream.play()?;
+    let started = Instant::now();
+    let mut last_update = None;
+    let mut offset = 0;
     while stop.metadata()?.len() == 0 {
+        let elapsed = started.elapsed();
+        if last_update.is_none_or(|last| elapsed - last >= Duration::from_millis(80)) {
+            let level = {
+                let samples = samples.lock().unwrap();
+                let window = &samples[offset..];
+                offset = samples.len();
+                let power = window.iter().map(|sample| sample * sample).sum::<f32>();
+                (power / window.len().max(1) as f32).sqrt()
+            };
+            report(serde_json::json!({
+                "state": "recording",
+                "seconds": elapsed.as_secs(),
+                "level": level
+            }));
+            last_update = Some(elapsed);
+        }
         if let Ok(error) = receiver.recv_timeout(Duration::from_millis(25)) {
             return Err(error.into());
         }

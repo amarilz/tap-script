@@ -18,11 +18,14 @@ enum Command {
     Toggle {
         #[arg(short, long, default_value = "en")]
         language: String,
+        /// Stream status and microphone levels as newline-delimited JSON
+        #[arg(long)]
+        events: bool,
     },
 }
 
 fn main() -> Result<()> {
-    let Command::Toggle { language } = Cli::parse().command;
+    let Command::Toggle { language, events } = Cli::parse().command;
     let dir = dirs::cache_dir()
         .context("Missing cache directory")?
         .join("tap-script");
@@ -48,10 +51,20 @@ fn main() -> Result<()> {
         Err(error) => return Err(error.into()),
     }
     drop(gate);
-    let pcm = audio::record(&stop)?;
-    let text = asr::transcribe(&dir, &language, &pcm)?;
+    let report = |event: serde_json::Value| {
+        if events {
+            use std::io::Write;
+            let _ = writeln!(std::io::stdout(), "{event}");
+        }
+    };
+    let pcm = audio::record(&stop, &report)?;
+    report(serde_json::json!({"state": "transcribing"}));
+    let text = asr::transcribe(&dir, &language, &pcm, &report)?;
     if !text.trim().is_empty() {
         paste(text)?;
+        report(serde_json::json!({"state": "pasted"}));
+    } else {
+        report(serde_json::json!({"state": "empty"}));
     }
     Ok(())
 }
