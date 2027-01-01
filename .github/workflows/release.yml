@@ -137,7 +137,8 @@ jobs:
           tar -czf \
             "dist/${{ matrix.artifact }}.tar.gz" \
             -C "target/${{ matrix.target }}/release" \
-            tap-script
+            tap-script \
+            -C "$GITHUB_WORKSPACE" LICENSE TinyASR-LICENSE.txt
 
       - name: Package Windows binary
         if: runner.os == 'Windows'
@@ -146,7 +147,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist
 
           Compress-Archive `
-            -Path "target/${{ matrix.target }}/release/tap-script.exe" `
+            -Path "target/${{ matrix.target }}/release/tap-script.exe", "LICENSE", "TinyASR-LICENSE.txt" `
             -DestinationPath "dist/${{ matrix.artifact }}.zip"
 
       - name: Upload build artifact

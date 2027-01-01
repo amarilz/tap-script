@@ -44,3 +44,8 @@ hs.hotkey.bind({"cmd"}, "'", function()
     end, {"toggle", "--language", "it"}):start()
 end)
 ```
+
+## License
+
+tap-script is licensed under the [MIT License](LICENSE).
+TinyASR is licensed under [Apache 2.0](TinyASR-LICENSE.txt).
