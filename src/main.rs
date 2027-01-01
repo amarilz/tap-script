@@ -2,6 +2,7 @@ use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use std::fs::File;
 
+mod asr;
 mod audio;
 
 #[derive(Parser)]
@@ -48,6 +49,7 @@ fn main() -> Result<()> {
     }
     drop(gate);
     let pcm = audio::record(&stop)?;
-    eprintln!("{} samples ({language})", pcm.len());
+    let text = asr::transcribe(&dir, &language, &pcm)?;
+    println!("{text}");
     Ok(())
 }
