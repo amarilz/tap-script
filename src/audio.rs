@@ -7,7 +7,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-pub fn record(stop: &File, report: &impl Fn(serde_json::Value)) -> Result<Vec<f32>> {
+pub fn record(stop: &File, report: &dyn Fn(crate::Status)) -> Result<Vec<f32>> {
     let device = cpal::default_host()
         .default_input_device()
         .context("No microphone")?;
@@ -69,11 +69,10 @@ pub fn record(stop: &File, report: &impl Fn(serde_json::Value)) -> Result<Vec<f3
                 let power = window.iter().map(|sample| sample * sample).sum::<f32>();
                 (power / window.len().max(1) as f32).sqrt()
             };
-            report(serde_json::json!({
-                "state": "recording",
-                "seconds": elapsed.as_secs(),
-                "level": level
-            }));
+            report(crate::Status::Recording {
+                seconds: elapsed.as_secs(),
+                level,
+            });
             last_update = Some(elapsed);
         }
         if let Ok(error) = receiver.recv_timeout(Duration::from_millis(25)) {
